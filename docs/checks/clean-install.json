@@ -1,0 +1,112 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-12T19:54:11.862717+00:00",
+  "environment": {
+    "python": "3.12.16",
+    "system": "Darwin",
+    "machine": "arm64",
+    "fresh_venv": true,
+    "system_site_packages": false,
+    "application_dependencies_preinstalled": false
+  },
+  "dependency_install": {
+    "requirements": "requirements-dev.txt",
+    "isolated_pip": true,
+    "cache_used": false,
+    "pinned_packages_verified": 23,
+    "pins": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "certifi": "2026.11.20",
+      "click": "8.5.1",
+      "fastapi": "0.168.0",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.29.0",
+      "idna": "3.22",
+      "iniconfig": "2.3.1",
+      "opentelemetry-api": "1.46.1",
+      "packaging": "26.4",
+      "pluggy": "1.7.0",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "pygments": "2.21.0",
+      "pytest": "9.2.0",
+      "python-multipart": "0.0.34",
+      "starlette": "1.10.0",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "uvicorn": "0.56.0"
+    },
+    "pip_check": "No broken requirements found."
+  },
+  "tests": {
+    "passed": 258,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_seconds": 1.062
+  },
+  "readme": {
+    "startup_succeeded": true,
+    "health_status": 200,
+    "docs_statuses": {
+      "/docs": 200,
+      "/redoc": 200,
+      "/openapi.json": 200
+    },
+    "root_redirect": 307,
+    "sample_curl_status": 200,
+    "sample_normalized_rows": 2,
+    "invalid_sample_status": 422,
+    "schema_matches_saved_contract": true,
+    "startup_help_entrypoints": [
+      "scripts.benchmark",
+      "scripts.live_smoke"
+    ],
+    "test_adaptations": [
+      "Python 3.12 interpreter directory added to the check command PATH only.",
+      "Used a spare loopback port to preserve the existing port-8000 server.",
+      "Upstream URL set to a local tripwire, which received zero calls."
+    ]
+  },
+  "temporary_server_exit_code": 0,
+  "source_files_unchanged_during_check": true,
+  "existing_project_venv_unchanged": true,
+  "source_hashes": {
+    "pytest.ini": "6c6ccf864e8f2d2e0223ee8e39bfde660c12435aa37d81e2b14000a6bee15003",
+    "requirements.txt": "3ee0cdc5ac51234f3455a695b7a34f109a65baa183e9fb451287430724a05472",
+    "requirements-dev.txt": "9587d4da3113ccb37a1eb610da4f5367de87e5631f3c45a264ccfd5d7c97bcd5",
+    "app/models.py": "0aaf9db61800d14726e50d98cf24da68cb1c5a38cfb2162bd5086fc7c7500c68",
+    "app/bulk.py": "23d6e07b432feee102f1dc1a5ab5422b6f6b9f12028d05e36371ce46c9d7234d",
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/upload_limits.py": "4e2eb5bd1aa2c45da81ca1e7f8c32f06419786ee6baa7885deee1eae2a49af65",
+    "app/jobs.py": "30f9a6b8d9d4ec742088c952f95f5f27af7e69a4796e6d7f8ab8eeec409f7822",
+    "app/upstream.py": "661a78851b1487253ffc25cc22ddabdc1bb795021761c996d9f563bf9b335480",
+    "app/main.py": "89df876ba70b4e4cb1cbf2cae4be3e287597153e651eadd502dfb9f026cf92eb",
+    "app/csv_upload.py": "20d219a6d349f93aba8a919931fb8746176b139a76a72ba588613b05e2afb6ef",
+    "tests/conftest.py": "bd2abf94a15c54d3fc43ab3b889e4735b3b425feef5d3fd107ac21fbac11c5c6",
+    "tests/test_bulk_api.py": "b782909e8465a09f9fc84a2c9997b2998a38b598faca76045c0ab3299d4fc1a6",
+    "tests/test_csv_upload.py": "44ea0bdf6bd50325075bf3bf644946fc4ea77837838f2c864b4d59ad58c7aff5",
+    "tests/test_upload_limits.py": "c20864e42202d3b97c1db8252c5813e3ce8136cd7a31ed7f24207c5d67d8fe33",
+    "tests/__init__.py": "282282bfd8e11db4c7a36925e019e7577ea959802668bcedcad09fbe3bc116aa",
+    "tests/test_progress.py": "641847242b83f03fede0576097537bf58b7bef8e9c854d4e0dd2bc321a2f76a4",
+    "tests/test_resume.py": "938804d291b150185fdca013392bf1deb20509f9c2474e47084aa6dec915c92c",
+    "tests/test_validation_api.py": "bc33860f65a481727584fd8c34de38584aa42c6bc8402ad354d064f626b5f564",
+    "tests/test_jobs.py": "ecbb694dcfe8398ba427e955a5bc4dc836c3b59867fc1204368893b08c508aee",
+    "tests/test_activation_retry.py": "246874c4e7aebbf5c5e30680f3f8ce0de1850823f00dfbf064cc3b60ab2619b2",
+    "tests/test_resume_lifecycle.py": "20e18fc291712aa834d98548a6bf9c590b5d142babb8823482d85e1a909d5cc2",
+    "tests/test_live_cleanup.py": "99cbc5c13734999c39de7dc723cef1bfbf388f28048c09c9c68723fb82199b6b",
+    "scripts/live_smoke.py": "70ed33070f917bb7153ca0630baa9d686c38dd34c60cdd5e68b6ebbf88deb21e",
+    "scripts/benchmark.py": "7d4cc6671dd38f592675a83fc24d8dde28ecf9d5495060cf5b15ebaae6d29647",
+    "scripts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "live_hospital_writes": 0,
+  "github_operations": 0,
+  "not_checked": [
+    "Linux/container installation and runtime",
+    "Hosted deployment",
+    "A repeat of the full performance benchmark"
+  ]
+}

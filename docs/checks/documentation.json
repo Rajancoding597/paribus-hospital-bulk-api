@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "json_response_examples_validated": 5,
+  "local_documentation_links_and_anchors_checked": 28,
+  "mermaid_diagrams": 6,
+  "mermaid_validation": "Fences and diagrams manually reviewed; not rendered by a Mermaid engine on this machine.",
+  "existing_python_files_with_unchanged_executable_ast": 22,
+  "schema_matches_runtime": true,
+  "read_only_routes_upstream_calls": 0,
+  "benchmark_runtime_hashes_match": true,
+  "new_runtime_dependencies": 0,
+  "github_operations": 0,
+  "live_hospital_writes": 0
+}

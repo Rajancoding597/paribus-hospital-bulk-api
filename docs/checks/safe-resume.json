@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "partial_recovery_original_total": 20,
+  "confirmed_ids_preserved": 18,
+  "recovery_post_count": 2,
+  "recovery_patch_count": 1,
+  "same_batch_and_polling_url": true,
+  "during_recovery": {
+    "status": "verifying",
+    "attempt": 2,
+    "completed_rows": 18,
+    "pending_rows": 2
+  },
+  "concurrent_resume_status": 409,
+  "unsafe_resume_status": 409,
+  "cooldown_status": 429,
+  "polling_upstream_calls": 0,
+  "peak_upstream_calls": 20,
+  "live_hospital_writes": 0,
+  "shutdown_drained": true,
+  "verified_utc": "2026-12-12T19:12:55.469641+00:00",
+  "source_hashes": {
+    "app/models.py": "d27cb72343c9fd744913e66839735c43b9f9c6aa7c566f3b5b51c252e622b29e",
+    "app/bulk.py": "9bad6967114bac5cfba1c41590798f01df59e0d113c7cb2f988671e30da0e370",
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/upload_limits.py": "35648f2178890b6b99d8293af83572a9a43da0a47e7882b8d15a42d1ec77f65b",
+    "app/jobs.py": "3883a0216a31129964b8b2e8933e7da5a8aebd4890af753113614890289175d2",
+    "app/upstream.py": "78139c74b6f71f093c98d894ec3bbae60496a691c57718558f7e91920aec0d23",
+    "app/main.py": "93c8c452bbae4f3148fccc5d194938310d24a5d3d538c2301a9193c76d7df6ce",
+    "app/csv_upload.py": "7415dc789ab3255e45fa08fbab803633d2c8c9bf42918c0b8491c584966a75bd"
+  }
+}

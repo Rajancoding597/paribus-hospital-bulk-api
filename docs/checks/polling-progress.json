@@ -1,0 +1,37 @@
+{
+  "progress_states": [
+    "creating",
+    "creating",
+    "activating",
+    "succeeded"
+  ],
+  "progress_completed_rows": [
+    0,
+    1,
+    2,
+    2
+  ],
+  "background_uploads_accepted": 5,
+  "overload_http_status": 503,
+  "independent_validation_http_status": 200,
+  "synchronous_http_status": 200,
+  "peak_upstream_calls": 20,
+  "outstanding_upstream_calls": 0,
+  "polling_upstream_calls": 0,
+  "validation_upstream_calls": 0,
+  "passed": true,
+  "upstream_transport": "MockTransport only; no live hospital writes",
+  "shutdown_drained": true,
+  "shared_http_client_closed": true,
+  "verified_utc": "2026-12-12T18:30:58.041103+00:00",
+  "source_hashes": {
+    "app/models.py": "88017fbb8acbc26aadf94676ce126dc6f47cdfa3ee6fe338dfe56331c451412b",
+    "app/bulk.py": "5030a7084cf0daccf28115a8701cd0705424b15bf20143cb94bff5cafb1ef26d",
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/upload_limits.py": "b29c4fd1999ab3d190272b0a3183af7b5e00f1fbb95ffdc57aaea3a212b95b72",
+    "app/jobs.py": "12e1d7718e5a7317ddacff3e8a8c47b361621f441cc4ba6edb6506850afe7c62",
+    "app/upstream.py": "78139c74b6f71f093c98d894ec3bbae60496a691c57718558f7e91920aec0d23",
+    "app/main.py": "ff577dd22e8e6bd032bd806831723e5531144cd843b8b539b2baf3dd615ef36a",
+    "app/csv_upload.py": "7415dc789ab3255e45fa08fbab803633d2c8c9bf42918c0b8491c584966a75bd"
+  }
+}
