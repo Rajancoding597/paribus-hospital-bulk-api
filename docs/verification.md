@@ -27,7 +27,7 @@ On **13 December 2026 (India time)**, a fresh Python 3.12.16 virtual environment
 
 The README startup command worked on a spare loopback port, preserving the existing development server. Health, Swagger, ReDoc and OpenAPI returned 200; the sample curl validation normalized two rows, while the invalid sample returned 422. The saved schema matched the running API. A local upstream tripwire recorded **zero calls**; the temporary server shut down cleanly. The existing project environment and application code stayed unchanged.
 
-The README now explicitly states its Python-on-PATH and available-port prerequisites. This is macOS setup evidence; Linux/container and hosted verification remain pending. [Machine-readable clean-install results and source hashes](checks/clean-install.json).
+The README now explicitly states its Python-on-PATH and available-port prerequisites. This records the macOS setup check; current Linux/Compose and hosted results are documented below. [Machine-readable clean-install results and source hashes](checks/clean-install.json).
 
 ## Current-code benchmark
 
@@ -87,16 +87,24 @@ python -m scripts.live_smoke --live \
 
 Rechecking current absence does not erase earlier uncertainty. Test-data cleanup is separate from the application's deliberate retention of incomplete user batches. No live checks or real record writes were needed for this documentation/benchmark refresh.
 
+## Hosted Docker acceptance
+
+On **13 December 2026 (India time)**, the [Render Free Docker service](https://paribus-hospital-bulk-api.onrender.com/docs) passed health, docs/schema matching, one/twenty-row validation, invalid/twenty-one-row rejection, file-size and single-file checks, and unknown/malformed UUID handling. A two-row synchronous batch and a two-row background batch both completed and activated successfully. Polling returned uncached progress; resume of an already-successful batch correctly returned 409.
+
+**All four owned hospitals were deleted.** Independent directory and batch lookups verified absence after processing settled. The background request returned 202 in 0.747 seconds and reached verified success in 6.741 seconds; these are single smoke observations, not performance guarantees. No real rate-limit or activation-failure conditions were induced. [Machine-readable hosted results](checks/hosted-acceptance.json).
+
+GitHub Actions now also builds and starts Compose, verifies a healthy container running as UID 10001, and checks validation with an unreachable loopback upstream. Read the latest workflow result before treating a new revision as verified. This supplements the hosted Docker build and the existing mocked lifecycle tests; forced shutdown during a real upstream write and hosted sustained load remain untested.
+
 ## Assignment and rubric coverage
 
 | Area | Review evidence / remaining verification |
 | --- | --- |
 | System design (25%) | Component/flow diagrams, module separation, bounded ownership, explicit in-memory and single-worker limits |
 | Functionality (20%) | Required twenty-row workflow and response, validation, activation barrier; polling and safe resume bonuses |
-| Performance and scalability (25%) | Reproducible current-code timings, memory and responsiveness; bounded admission/outgoing calls. Hosted verification pending |
+| Performance and scalability (25%) | Reproducible current-code timings, memory and responsiveness; bounded admission/outgoing calls. Hosted smoke verified; sustained hosted capacity unverified |
 | Code quality (20%) | Method docstrings, invariant comments, typed models and focused modules; no new runtime dependencies |
 | Documentation and testing (10%) | API reference, failure contracts, diagrams, automated suite and inspectable raw evidence |
-| Docker bonus | Files supplied; actual build, Compose and runtime checks deferred to deployment |
-| Submission | [Source repository](https://github.com/Rajancoding597/paribus-hospital-bulk-api) and test workflow included; public application/docs links and hosted smoke verification remain pending |
+| Docker bonus | Dockerfile deployed on Render; Compose build/health/non-root/validation check included in CI; consult its latest result |
+| Submission | [Repository](https://github.com/Rajancoding597/paribus-hospital-bulk-api), [application](https://paribus-hospital-bulk-api.onrender.com), and [docs](https://paribus-hospital-bulk-api.onrender.com/docs) published; hosted smoke cleanup verified |
 
 No numeric score is claimed. See [deployment and handoff](deployment.md) for the final acceptance steps.

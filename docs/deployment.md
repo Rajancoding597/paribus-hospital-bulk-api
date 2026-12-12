@@ -1,6 +1,10 @@
 # Deployment and handoff
 
-**Current status:** the [public source repository](https://github.com/Rajancoding597/paribus-hospital-bulk-api) and automated test workflow are included. Application deployment and container runtime verification are pending. Docker Desktop is unavailable on the development Mac. Build and test the existing container on an approved Linux host or during hosted deployment. No Docker execution result is claimed.
+**Live service:** [API](https://paribus-hospital-bulk-api.onrender.com) · [Swagger](https://paribus-hospital-bulk-api.onrender.com/docs) · [Health](https://paribus-hospital-bulk-api.onrender.com/health).
+
+On **13 December 2026 (India time)**, Render built and started the repository's Dockerfile on its **Free** plan (Oregon, one worker, port 8000). Hosted acceptance passed with four synthetic hospitals across synchronous and background uploads; every owned record was deleted and absence independently verified. [Saved hosted results](checks/hosted-acceptance.json).
+
+The public Git repository URL is the deployment source, and auto-deploy is **Off**. After a reviewed code change and green CI, use **Manual Deploy → Deploy latest commit** in Render. This avoids publishing changes during an active in-memory job. The `render.yaml` manifest now describes the same Docker/Free configuration; it does not create a second service automatically.
 
 ## Docker configuration
 
@@ -22,22 +26,16 @@ docker compose down
 
 Compose publishes **127.0.0.1:8001 → container 8000**, leaving the native server's port 8000 free. Override the host port with `APP_PORT=8002 docker compose up -d`. Supported upstream settings are listed in [README](../README.md#configuration-and-checks). The container has no database, persistent volume, or additional service. Restart loses in-memory progress and recovery data.
 
-Before marking Docker verified, check: successful build with pinned dependencies, healthy/non-root execution, upload and polling against a local mock directory, safe resume, five-job/twenty-call limits, and graceful shutdown. Uvicorn gets 25 seconds to finish requests before cancellation; Compose allows 30 seconds before forced termination. Verify actual shutdown behavior on the deployment host.
+The Tests workflow builds the image with Compose on an Ubuntu runner, checks its health, verifies UID 10001, and validates a CSV. Its upstream points at loopback port 9, so it cannot write to the real directory; cleanup stops the containers. The existing mocked suite covers processing, safe resume, limits and cancellation. On Render Free there is no shell access, so the hosted process UID was not inspected directly. Uvicorn has a 25-second graceful request deadline; Compose and the Render manifest allow 30 seconds before forced termination. Forced shutdown during a live upstream mutation was not tested.
 
 ## Render setup
 
-The existing `render.yaml` describes **native Python**, not Docker. Pick one deployment mode and keep the manifest/documentation consistent:
+`render.yaml` selects **Docker**, the **Free** plan, `main`, Oregon, `./Dockerfile`, health path `/health`, and manual deploys. Render uses the image CMD; no native Python build/start command is needed. `PORT=8000` matches the Dockerfile's Uvicorn listener. [Render Docker reference](https://render.com/docs/docker).
 
-| Mode | Configuration |
-| --- | --- |
-| Native Python | Existing manifest; install `requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1`, health path `/health` |
-| Docker | Select Docker as the service language/runtime and build `./Dockerfile`; use its CMD, health path `/health`, and `PORT=8000` to match the image; update `render.yaml` before using it as a Docker blueprint |
-
-Render can build the image from the repository's Dockerfile without Docker running on the developer's Mac. Render's Docker build uses the Dockerfile; the supplied Compose file is a separate local/host verification entry point. [Official Render Docker instructions](https://render.com/docs/docker).
-
+The service was created in Render from the public repository URL with equivalent dashboard settings. The supplied Compose file is used by local/CI verification; Render builds the Dockerfile directly.
 Keep **one worker and one instance** for the current in-memory registry and per-process limits. Set `HOSPITAL_API_BASE_URL`, `UPSTREAM_CONCURRENCY=20`, and `UPSTREAM_TIMEOUT_SECONDS=60`. The health endpoint deliberately does not depend on the supplied upstream service. Hosting startup delays and service limits should be evaluated on the chosen plan; see [Render service limitations](https://render.com/docs/free).
 
-## Hosted acceptance and submission
+## Repeat hosted acceptance and submission
 
 1. Build/start the chosen deployment; verify Python version, process user where applicable, logs, `/health`, `/docs`, and `/openapi.json`.
 2. Run validation with valid/invalid CSV and confirm no upstream writes. Test synchronous upload, background polling, and supported recovery using a controlled mocked upstream where failure injection is needed.
@@ -45,4 +43,4 @@ Keep **one worker and one instance** for the current in-memory registry and per-
 4. Record deployment/container checks and final public links in the README. Recheck the documented examples and rerun the automated suite in the deployment build environment.
 5. Confirm the repository's Tests workflow is green and share its link with the submission. CI is supporting evidence, not an explicit assignment deliverable.
 
-Submit the **repository URL** and **public application URL** required by the assignment; include the direct **`/docs` URL** for reviewer convenience. No URLs are invented before deployment succeeds. A frontend, durable storage, WebSockets, and restart recovery are outside the chosen scope.
+Submit the **repository URL** and **public application URL** required by the assignment; include the direct **`/docs` URL** for reviewer convenience. The application and `/docs` links above are the verified submission URLs. A frontend, durable storage, WebSockets, and restart recovery are outside the chosen scope.
