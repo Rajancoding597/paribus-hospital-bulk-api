@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8001}:8000"
+    environment:
+      HOSPITAL_API_BASE_URL: "${HOSPITAL_API_BASE_URL:-https://hospital-directory.onrender.com}"
+      UPSTREAM_CONCURRENCY: "${UPSTREAM_CONCURRENCY:-20}"
+      UPSTREAM_TIMEOUT_SECONDS: "${UPSTREAM_TIMEOUT_SECONDS:-60}"
+    stop_grace_period: 30s

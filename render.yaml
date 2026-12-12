@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: paribus-hospital-bulk
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: HOSPITAL_API_BASE_URL
+        value: https://hospital-directory.onrender.com
+      - key: UPSTREAM_CONCURRENCY
+        value: "20"
+      - key: UPSTREAM_TIMEOUT_SECONDS
+        value: "60"
