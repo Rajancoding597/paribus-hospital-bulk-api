@@ -1,0 +1,93 @@
+{
+  "checked_utc": "2026-12-12T20:22:22.150395+00:00",
+  "application_url": "https://paribus-hospital-bulk-api.onrender.com/",
+  "directory_url": "https://hospital-directory.onrender.com/",
+  "source_commit": "6dda23434dd84b21a2dbd0be441443ce87118e97",
+  "checks": {
+    "health": 200,
+    "docs": 200,
+    "redoc": 200,
+    "openapi.json": 200,
+    "root_redirect": 307,
+    "valid_csv_1_and_20_rows": 200,
+    "invalid_csv_and_21_rows": 422,
+    "oversized_file": 413,
+    "multiple_files": 400,
+    "unknown_progress": 404,
+    "unknown_resume": 404,
+    "invalid_uuid": 422,
+    "synchronous_report_polling": 200
+  },
+  "cleanup_verified": true,
+  "synchronous": {
+    "passed": true,
+    "cleanup_verified": true,
+    "absence_verified": true,
+    "batch_ids": [
+      "f5f7d6fe-15fb-4bc4-80f3-504f66363668"
+    ],
+    "seconds_including_cleanup": 7.633489000028931,
+    "hospitals": 2
+  },
+  "background": {
+    "passed": true,
+    "cleanup_verified": true,
+    "absence_verified": true,
+    "batch_ids": [
+      "0a208766-a6de-499f-8877-68ca61391b68"
+    ],
+    "acceptance_seconds": 0.747012791049201,
+    "completion_seconds": 6.741295916028321,
+    "phases": [
+      {
+        "status": "creating",
+        "completed_rows": 0,
+        "pending_rows": 2
+      },
+      {
+        "status": "succeeded",
+        "completed_rows": 2,
+        "pending_rows": 0
+      }
+    ],
+    "successful_resume_refusal": 409,
+    "hospitals": 2
+  },
+  "passed": true,
+  "test_hospitals_created": 4,
+  "owned_batches_absent": 2,
+  "finished_utc": "2026-12-12T20:22:58.975236+00:00",
+  "limitations": [
+    "No real upstream rate limit or activation failure was deliberately induced.",
+    "Failure/recovery behavior is covered by the existing mocked suite and CI.",
+    "No container shell/UID inspection or Docker Compose runtime check on Render Free."
+  ],
+  "deployment": {
+    "service_id": "srv-dceqomt6e07s73afgjg0",
+    "deploy_id": "dep-dceqond6e07s73afgk9g",
+    "application_url": "https://paribus-hospital-bulk-api.onrender.com",
+    "repository": "https://github.com/Rajancoding597/paribus-hospital-bulk-api",
+    "deployed_commit": "6dda23434dd84b21a2dbd0be441443ce87118e97",
+    "runtime": "docker",
+    "plan": "free",
+    "region": "oregon",
+    "port": 8000,
+    "health_check_path": "/health",
+    "upstream_concurrency": 20,
+    "upstream_timeout_seconds": 60,
+    "auto_deploy": "off",
+    "source_method": "public Git repository URL"
+  },
+  "runtime_source_hashes": {
+    "app/models.py": "0aaf9db61800d14726e50d98cf24da68cb1c5a38cfb2162bd5086fc7c7500c68",
+    "app/bulk.py": "23d6e07b432feee102f1dc1a5ab5422b6f6b9f12028d05e36371ce46c9d7234d",
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/upload_limits.py": "4e2eb5bd1aa2c45da81ca1e7f8c32f06419786ee6baa7885deee1eae2a49af65",
+    "app/jobs.py": "30f9a6b8d9d4ec742088c952f95f5f27af7e69a4796e6d7f8ab8eeec409f7822",
+    "app/upstream.py": "661a78851b1487253ffc25cc22ddabdc1bb795021761c996d9f563bf9b335480",
+    "app/main.py": "89df876ba70b4e4cb1cbf2cae4be3e287597153e651eadd502dfb9f026cf92eb",
+    "app/csv_upload.py": "20d219a6d349f93aba8a919931fb8746176b139a76a72ba588613b05e2afb6ef",
+    "Dockerfile": "36aa9c04b0ee6aedb63daa8e27d0b378d486b90196e33f2b919e293d446e59e9",
+    "requirements.txt": "3ee0cdc5ac51234f3455a695b7a34f109a65baa183e9fb451287430724a05472"
+  }
+}
