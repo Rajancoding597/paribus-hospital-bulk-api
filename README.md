@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/Rajancoding597/paribus-hospital-bulk-api/actions/workflows/tests.yml/badge.svg)](https://github.com/Rajancoding597/paribus-hospital-bulk-api/actions/workflows/tests.yml)
 
+**Live service:** [API](https://paribus-hospital-bulk-api.onrender.com) · [Interactive docs](https://paribus-hospital-bulk-api.onrender.com/docs) · [Health](https://paribus-hospital-bulk-api.onrender.com/health)
+
 Upload **1–20 hospitals as CSV**, create them through the supplied Hospital Directory API, and activate the batch only after every creation is confirmed. Default requests return a final report; optional background processing adds polling and safe resume. Python 3.12, FastAPI and HTTPX; one worker, no database.
 
 ## Start and try it
@@ -80,4 +82,4 @@ python -m scripts.benchmark
 
 Tests use mocked upstream responses. The benchmark uses separate localhost processes and never accepts a real upstream URL. [Current results and method](docs/verification.md#current-code-benchmark).
 
-**Submission status:** [public source repository](https://github.com/Rajancoding597/paribus-hospital-bulk-api) and the automated Python 3.12 test workflow are included. Docker files are provided; container build/runtime testing and public application deployment are pending.
+**Submission status:** [public source repository](https://github.com/Rajancoding597/paribus-hospital-bulk-api) and the automated Python 3.12 test workflow are included. The service is deployed on Render Free using the Dockerfile. Hosted validation, synchronous/background processing, and verified test-data cleanup passed. GitHub Actions also checks Docker Compose; see the latest workflow result and [deployment evidence](docs/checks/hosted-acceptance.json).
