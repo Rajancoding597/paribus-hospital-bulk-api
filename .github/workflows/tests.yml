@@ -22,3 +22,18 @@ jobs:
         run: python -m pip check
       - name: Run offline regression suite
         run: python -m pytest -q
+      - name: Build and start Docker Compose
+        env:
+          HOSPITAL_API_BASE_URL: http://127.0.0.1:9
+        run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: Verify container health, user and CSV validation
+        run: |
+          test "$(docker compose exec -T api id -u)" = "10001"
+          curl --fail --silent --max-time 10 http://127.0.0.1:8001/health --output /tmp/paribus-health.json
+          curl --fail --silent --max-time 10 -X POST http://127.0.0.1:8001/hospitals/bulk/validate -F 'file=@samples/hospitals.csv;type=text/csv' --output /tmp/paribus-validation.json
+          python -c 'import json; assert json.load(open("/tmp/paribus-health.json")) == {"status":"OK"}; result=json.load(open("/tmp/paribus-validation.json")); assert result["valid"] and result["total_hospitals"] == 2'
+      - name: Stop Docker Compose
+        if: always()
+        run: |
+          docker compose logs --no-color || true
+          docker compose down
