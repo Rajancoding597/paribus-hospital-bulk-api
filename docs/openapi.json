@@ -1,0 +1,747 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hospital Bulk Processing API",
+    "description": "Upload 1\u201320 hospitals as CSV. Requests wait for the final report by default; use ?wait=false for a 202 response and poll its status URL once per second. Progress history is in memory for up to 30 minutes and 100 finished jobs; restart loses it. The validation endpoint checks and normalizes CSV without upstream calls. Independent limits allow 5 bulk uploads and 20 CSV validations at once; excess requests receive 503. Send one file, at most 1 MiB; the total multipart body is limited to 1 MiB + 64 KiB. Incomplete batches are retained without activation. Creation requests are never automatically retried. Explicit resume can retry confirmed HTTP 429 rejections or recover activation in the same batch. Activation may retry once after a transient failure and a verified inactive batch lookup. The first transient activation failure waits 500 ms before that lookup.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health",
+        "description": "Check that this process responds without contacting the hospital directory.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hospitals/bulk/validate": {
+      "post": {
+        "tags": [
+          "Hospitals"
+        ],
+        "summary": "Validate CSV without creating hospitals",
+        "description": "Return normalized CSV rows without creating a job or calling the upstream API.",
+        "operationId": "validate_upload_hospitals_bulk_validate_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_validate_upload_hospitals_bulk_validate_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSVValidationReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed multipart form, multiple files, or extra text fields"
+          },
+          "413": {
+            "description": "File exceeds 1 MiB or total body exceeds 1 MiB + 64 KiB"
+          },
+          "503": {
+            "description": "This endpoint's concurrent upload limit is reached; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Suggested retry delay in seconds",
+                "schema": {
+                  "type": "integer",
+                  "example": 5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hospitals/bulk/{batch_id}": {
+      "get": {
+        "tags": [
+          "Hospitals"
+        ],
+        "summary": "Poll batch progress and its final report",
+        "description": "Poll once per second and stop at succeeded, failed, or cancelled. Completed rows include rejected and uncertain creations; activation is a separate phase. An accepted resume increments attempt, moves retry rows back to pending, and enters verifying. HTTP 200 means the snapshot was retrieved; inspect status and result_http_status for the batch outcome. Polling never calls the upstream API. History is in memory, expires after 30 minutes, and retains at most 100 finished jobs; restart loses it.",
+        "operationId": "job_progress_hospitals_bulk__batch_id__get",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobProgress"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown, expired, or evicted batch"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hospitals/bulk": {
+      "post": {
+        "tags": [
+          "Hospitals"
+        ],
+        "summary": "Bulk Upload",
+        "description": "Validate once, then either await the owned job or return its polling URL immediately.",
+        "operationId": "bulk_upload_hospitals_bulk_post",
+        "parameters": [
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Wait for the existing final report. False returns 202 after validation and starts a background job.",
+              "default": true,
+              "title": "Wait"
+            },
+            "description": "Wait for the existing final report. False returns 202 after validation and starts a background job."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_bulk_upload_hospitals_bulk_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All hospitals created and the batch activated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchReport"
+                },
+                "example": {
+                  "batch_id": "550e8400-e29b-41d4-a716-446655440000",
+                  "total_hospitals": 1,
+                  "processed_hospitals": 1,
+                  "failed_hospitals": 0,
+                  "unknown_hospitals": 0,
+                  "processing_time_seconds": 5.6,
+                  "batch_activated": true,
+                  "hospitals": [
+                    {
+                      "row": 1,
+                      "name": "Synthetic Hospital",
+                      "hospital_id": 101,
+                      "status": "created_and_activated"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed multipart form, multiple files, or extra text fields"
+          },
+          "413": {
+            "description": "File exceeds 1 MiB or total body exceeds 1 MiB + 64 KiB"
+          },
+          "503": {
+            "description": "This endpoint's concurrent upload limit is reached; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Suggested retry delay in seconds",
+                "schema": {
+                  "type": "integer",
+                  "example": 5
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Background processing accepted; poll status_url",
+            "headers": {
+              "Location": {
+                "description": "Relative polling URL",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkAccepted"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream processing or protocol failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchReport"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Unresolved upstream timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hospitals/bulk/{batch_id}/resume": {
+      "post": {
+        "tags": [
+          "Hospitals"
+        ],
+        "summary": "Safely resume an eligible failed batch",
+        "description": "Send no request body. Only confirmed HTTP 429 creation rejections and activation recovery are supported, using original data and the same batch ID. Uncertain creations, permanent rejections, cancelled jobs and internal failures are refused. Shares the five bulk slots. A 202 accepts a recovery attempt; upstream verification may still block mutations. Poll the existing URL; attempt increments and may enter verifying.",
+        "operationId": "resume_upload_hospitals_bulk__batch_id__resume_post",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Background processing accepted; poll status_url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkAccepted"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Relative polling URL",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown, expired or evicted job"
+          },
+          "409": {
+            "description": "Running, successful, unsupported or unsafe batch; detail includes code and message",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": {
+                    "code": "uncertain_creation",
+                    "message": "This batch cannot be resumed safely because one or more hospitals may already have been created."
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Stored upstream Retry-After deadline has not elapsed",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "This endpoint's concurrent upload limit is reached; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Suggested retry delay in seconds",
+                "schema": {
+                  "type": "integer",
+                  "example": 5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchReport": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "total_hospitals": {
+            "type": "integer",
+            "title": "Total Hospitals"
+          },
+          "processed_hospitals": {
+            "type": "integer",
+            "title": "Processed Hospitals"
+          },
+          "failed_hospitals": {
+            "type": "integer",
+            "title": "Failed Hospitals"
+          },
+          "unknown_hospitals": {
+            "type": "integer",
+            "title": "Unknown Hospitals"
+          },
+          "processing_time_seconds": {
+            "type": "number",
+            "title": "Processing Time Seconds"
+          },
+          "batch_activated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Activated"
+          },
+          "activation_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Error"
+          },
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalResult"
+            },
+            "type": "array",
+            "title": "Hospitals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "total_hospitals",
+          "processed_hospitals",
+          "failed_hospitals",
+          "unknown_hospitals",
+          "processing_time_seconds",
+          "batch_activated",
+          "hospitals"
+        ],
+        "title": "BatchReport",
+        "description": "Describe the original batch after a completed processing attempt, including partial failures."
+      },
+      "Body_bulk_upload_hospitals_bulk_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_bulk_upload_hospitals_bulk_post"
+      },
+      "Body_validate_upload_hospitals_bulk_validate_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_validate_upload_hospitals_bulk_validate_post"
+      },
+      "BulkAccepted": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "status_url": {
+            "type": "string",
+            "title": "Status Url",
+            "description": "Relative URL to poll once per second until a terminal status."
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "status_url"
+        ],
+        "title": "BulkAccepted",
+        "description": "Identify accepted background work and its relative polling URL."
+      },
+      "CSVValidationReport": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "const": true,
+            "title": "Valid",
+            "default": true
+          },
+          "total_hospitals": {
+            "type": "integer",
+            "title": "Total Hospitals"
+          },
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalRow"
+            },
+            "type": "array",
+            "title": "Hospitals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_hospitals",
+          "hospitals"
+        ],
+        "title": "CSVValidationReport",
+        "description": "A successful dry validation result; it does not promise upstream acceptance."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HospitalResult": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "hospital_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created_inactive",
+              "creation_failed",
+              "creation_unknown",
+              "created_and_activated",
+              "activation_failed",
+              "activation_unknown"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "name",
+          "status"
+        ],
+        "title": "HospitalResult",
+        "description": "Expose a row's confirmed ID, certainty-aware status, and any processing error."
+      },
+      "HospitalRow": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "name",
+          "address",
+          "phone"
+        ],
+        "title": "HospitalRow",
+        "description": "One normalized data record; row numbers survive concurrency and resume attempts."
+      },
+      "JobProgress": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "verifying",
+              "creating",
+              "activating",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "default": "accepted"
+          },
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt",
+            "description": "Initial processing is attempt 1; each accepted resume increments this.",
+            "default": 1
+          },
+          "total_hospitals": {
+            "type": "integer",
+            "title": "Total Hospitals"
+          },
+          "completed_rows": {
+            "type": "integer",
+            "title": "Completed Rows",
+            "description": "Classified rows in this attempt, including retained confirmed creations; not activation progress.",
+            "default": 0
+          },
+          "pending_rows": {
+            "type": "integer",
+            "title": "Pending Rows",
+            "description": "Total minus completed rows; may remain nonzero after cancellation, verification failure, or an internal error."
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchReport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The existing final report, or null while running, cancelled, or internally failed."
+          },
+          "result_http_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Http Status",
+            "description": "Latest processing attempt's outcome, not the status of this polling request."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "total_hospitals",
+          "pending_rows"
+        ],
+        "title": "JobProgress",
+        "description": "Expose phase, attempt, counts, and the latest result without leaking retained retry input."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
